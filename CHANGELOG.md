@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.348
+
+- Sync icon artwork from `fluentui-web-icons` 1.1.348.
+
 ## 1.1.347
 
 - Sync icon artwork from `fluentui-web-icons` 1.1.347.
