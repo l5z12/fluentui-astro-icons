@@ -4,11 +4,11 @@ Thanks for helping with this unofficial Fluent System Icons Astro wrapper.
 
 ## Setup
 
-Install [Bun](https://bun.sh) 1.3.14 or later (see `.bun-version`).
+Install [Node.js](https://nodejs.org) 24+ and [pnpm](https://pnpm.io) (see `packageManager` in `package.json`).
 
 ```sh
-bun install
-bun run dev
+pnpm install
+pnpm run dev
 ```
 
 The playground is the Astro app under `playground/`. Pushing `main` deploys it
@@ -29,12 +29,12 @@ Do not add client `<script>` tags or `client:*` usage to `Icon.astro`.
 ## Checks
 
 ```sh
-bun run check
-bun run verify:package
+pnpm run check
+pnpm run verify:package
 ```
 
 The package version must match the installed `fluentui-web-icons` version.
-The first npm release is `bun run release:first` after `npm login`. Later icon
+The first npm release is `pnpm run release:first` after `npm login`. Later icon
 catalog updates are automated once trusted publishers are configured.
 
 ## License

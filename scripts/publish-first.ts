@@ -1,7 +1,9 @@
+import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-const root = resolve(import.meta.dir, '..');
-const pkg = await Bun.file(join(root, 'package.json')).json();
+const root = resolve(import.meta.dirname, '..');
+const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const name = String(pkg.name);
 const version = String(pkg.version);
 
@@ -13,19 +15,43 @@ if (await npmListed(name)) {
 }
 
 process.env.GITHUB_REPOSITORY ||= 'l5z12/fluentui-astro-icons';
-const metadata = Bun.spawn(['bun', 'scripts/set-publish-metadata.ts'], { cwd: root, stdout: 'inherit', stderr: 'inherit' });
-if (await metadata.exited !== 0) process.exit(1);
+if (await spawnInherit(process.execPath, ['scripts/set-publish-metadata.ts']) !== 0) process.exit(1);
 
-const npm = Bun.which('npm');
-if (!npm) throw new Error('npm is required for the first publish');
-const whoami = Bun.spawn([npm, 'whoami'], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
-const identity = `${await new Response(whoami.stdout).text()}${await new Response(whoami.stderr).text()}`.trim();
-if (await whoami.exited !== 0) throw new Error('Run npm login before bun run release:first');
+const whoami = await spawnCapture('npm', ['whoami']);
+const identity = `${whoami.stdout}${whoami.stderr}`.trim();
+if (whoami.code !== 0) throw new Error('Run npm login before pnpm run release:first');
 console.log(`Publishing ${name}@${version} as ${identity} from this machine.`);
 console.log('Add GitHub Actions trusted publishers after this succeeds; automation cannot be the first publisher.');
 
-const publish = Bun.spawn([npm, 'publish', '--access', 'public'], { cwd: root, stdout: 'inherit', stderr: 'inherit', stdin: 'inherit' });
-process.exit(await publish.exited);
+process.exit(await spawnInherit('npm', ['publish', '--access', 'public']));
+
+function spawnInherit(command: string, args: string[]): Promise<number> {
+  const useCmd = command !== process.execPath && process.platform === 'win32';
+  const target = useCmd ? (process.env.ComSpec ?? 'cmd.exe') : command;
+  const finalArgs = useCmd ? ['/d', '/c', command, ...args] : args;
+  return new Promise((resolveExit, reject) => {
+    const child = spawn(target, finalArgs, { cwd: root, stdio: 'inherit' });
+    child.on('error', reject);
+    child.on('exit', (code) => resolveExit(code ?? 1));
+  });
+}
+
+function spawnCapture(command: string, args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
+  const useCmd = command !== process.execPath && process.platform === 'win32';
+  const target = useCmd ? (process.env.ComSpec ?? 'cmd.exe') : command;
+  const finalArgs = useCmd ? ['/d', '/c', command, ...args] : args;
+  return new Promise((resolveExit, reject) => {
+    const child = spawn(target, finalArgs, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (chunk: string) => { stdout += chunk; });
+    child.stderr.on('data', (chunk: string) => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('exit', (code) => resolveExit({ code: code ?? 1, stdout, stderr }));
+  });
+}
 
 async function npmListed(packageName: string): Promise<boolean> {
   const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`, { headers: { accept: 'application/json', 'user-agent': 'fluentui-astro-icons-sync' } });

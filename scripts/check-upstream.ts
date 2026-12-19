@@ -1,8 +1,8 @@
-import { appendFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-const root = resolve(import.meta.dir, '..');
-const pkg = await Bun.file(join(root, 'package.json')).json();
+const root = resolve(import.meta.dirname, '..');
+const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const current = String(pkg.dependencies['fluentui-web-icons'] ?? '').replace(/^[^\d]*/, '');
 const latest = await npmLatest('fluentui-web-icons');
 const listed = await npmListed(pkg.name);

@@ -5,7 +5,7 @@ via `fluentui-web-icons` 1.1.339.
 Source: https://github.com/microsoft/fluentui-system-icons
 Upstream license: https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE
 
-The exact upstream package version is recorded in `bun.lock` as the
+The exact upstream package version is recorded in `pnpm-lock.yaml` as the
 `fluentui-web-icons` dependency. This independent wrapper is not an official
 Microsoft package.
 

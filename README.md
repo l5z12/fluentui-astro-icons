@@ -104,16 +104,16 @@ named families instead of flipping them.
 ## Playground
 
 ```sh
-bun install
-bun run dev
+pnpm install
+pnpm run dev
 ```
 
 Pushing `main` publishes that playground to
 [GitHub Pages](https://l5z12.github.io/fluentui-astro-icons/).
 
 ```sh
-bun run check
-bun run verify:package
+pnpm run check
+pnpm run verify:package
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests and [SECURITY.md](SECURITY.md)
