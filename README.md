@@ -14,7 +14,7 @@ served through [fluentui-web-icons](https://www.npmjs.com/package/fluentui-web-i
 Demo: [l5z12.github.io/fluentui-astro-icons](https://l5z12.github.io/fluentui-astro-icons/)
 
 The web-component sibling is [fluentui-web-icons](https://github.com/l5z12/fluentui-web-icons)
-([explorer](https://icons.l5z12.dev)). Use that when you want `<fluent-icon>` in
+([explorer](https://l5z12.github.io/fluentui-web-icons/)). Use that when you want `<fluent-icon>` in
 the browser. Use this package when Astro should bake SVG into the HTML.
 
 ## Install
